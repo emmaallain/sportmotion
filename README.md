@@ -24,7 +24,9 @@ npx expo start --web
 ```
 
 Aucune configuration n'est nécessaire : sans variables d'environnement, l'app tourne en
-**mode local** (sauvegarde sur l'appareil). Sur mobile, scanner le QR code avec Expo Go.
+**mode local** (sauvegarde sur l'appareil). Sur iPhone ou
+Android : `npm run phone`, puis scanner le QR code avec Expo Go
+([guide pas à pas](docs/TEST_IPHONE.md)).
 
 ### Faire un tour du jeu en 2 minutes
 

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
   FadeInDown,
@@ -81,6 +81,16 @@ export function Overlays() {
   const dismiss = useUi((s) => s.dismissCelebration);
   const insets = useSafeAreaInsets();
 
+  // Android back button closes the celebration
+  useEffect(() => {
+    if (!celebration) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      dismiss();
+      return true;
+    });
+    return () => sub.remove();
+  }, [celebration, dismiss]);
+
   const emoji = { level: '⭐', era: '🏙️', full_day: '🎉', chest: icons.chest };
 
   return (
@@ -95,35 +105,28 @@ export function Overlays() {
           <Flight key={f.id} id={f.id} amount={f.amount} icon={f.icon} />
         ))}
       </View>
-      <Modal
-        visible={celebration !== undefined}
-        transparent
-        animationType="fade"
-        onRequestClose={dismiss}
-      >
-        <View style={styles.backdrop}>
-          {celebration ? (
-            <Animated.View
-              key={celebration.id}
-              entering={ZoomIn.springify().damping(14)}
-              style={styles.dialog}
-              accessibilityViewIsModal
-            >
-              <Text style={styles.dialogEmoji}>{emoji[celebration.kind]}</Text>
-              <Text accessibilityRole="header" style={styles.dialogTitle}>
-                {celebration.title}
+      {/* A plain layer: iOS refuses to show a native modal while another one is closing. */}
+      {celebration ? (
+        <View style={styles.backdrop} accessibilityViewIsModal>
+          <Animated.View
+            key={celebration.id}
+            entering={ZoomIn.springify().damping(14)}
+            style={styles.dialog}
+          >
+            <Text style={styles.dialogEmoji}>{emoji[celebration.kind]}</Text>
+            <Text accessibilityRole="header" style={styles.dialogTitle}>
+              {celebration.title}
+            </Text>
+            <Text style={styles.dialogBody}>{celebration.body}</Text>
+            {celebration.lines?.map((line) => (
+              <Text key={line} style={styles.dialogLine}>
+                {line}
               </Text>
-              <Text style={styles.dialogBody}>{celebration.body}</Text>
-              {celebration.lines?.map((line) => (
-                <Text key={line} style={styles.dialogLine}>
-                  {line}
-                </Text>
-              ))}
-              <Button label={t.common.ok} onPress={dismiss} testID="celebration-ok" />
-            </Animated.View>
-          ) : null}
+            ))}
+            <Button label={t.common.ok} onPress={dismiss} testID="celebration-ok" />
+          </Animated.View>
         </View>
-      </Modal>
+      ) : null}
     </>
   );
 }
@@ -170,7 +173,7 @@ const styles = StyleSheet.create({
     textShadowRadius: 6,
   },
   backdrop: {
-    flex: 1,
+    ...StyleSheet.absoluteFill,
     backgroundColor: colors.overlay,
     alignItems: 'center',
     justifyContent: 'center',

@@ -64,7 +64,10 @@
     "postinstall": "setup-skia-web public",
     "test:db": "tsx --test supabase/tests/database.spec.ts",
     "test:edge": "cd supabase/functions && npx --yes deno@2 test --allow-env _shared/",
-    "simulate:athletes": "tsx scripts/simulate-athletes.ts"
+    "simulate:athletes": "tsx scripts/simulate-athletes.ts",
+    "phone": "expo start --go",
+    "phone:tunnel": "expo start --go --tunnel",
+    "build:iphone": "npx eas-cli@latest build --profile preview --platform ios"
   },
   "private": true,
   "jest": {

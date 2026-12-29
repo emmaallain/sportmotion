@@ -30,7 +30,7 @@ export const fr = {
     city: 'Ville',
     quests: 'Quêtes',
     activities: 'Activités',
-    progress: 'Progression',
+    progress: 'Progrès',
     profile: 'Profil',
   },
   resources: {

@@ -10,6 +10,9 @@ absents d'Expo Go.
 > appareil** depuis l'environnement de développement (pas de Mac, pas de compte Apple, pas
 > de téléphone). Le premier build peut donc demander des ajustements.
 
+> **Pour un premier essai sur iPhone, suivre plutôt [`TEST_IPHONE.md`](TEST_IPHONE.md)**, qui
+> commence par Expo Go (gratuit).
+
 ## Ce qu'il faut
 
 |                       | iPhone                                                                                       | Android          |

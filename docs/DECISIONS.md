@@ -134,3 +134,10 @@ Chaque ligne : la décision, puis sa justification.
 - **« Simuler la soirée »** dans le panneau de démonstration, pour essayer les mini-jeux en journée.
 - **Pas de son propre au village** : il reprend les trois ambiances existantes selon l'étape.
 - **Limites du serveur** : le score d'un mini-jeu ne peut pas être vérifié (récompense plafonnée à 6 argents par soir), l'heure d'ouverture non plus, et un joueur qui change la date de son téléphone peut gagner un changement de monde en avance de quelques heures.
+
+## Préparation du test iPhone
+
+- **`npm run phone` force Expo Go (`--go`)** — comme `expo-dev-client` est installé, `expo start` seul vise l'app installée et le QR code n'ouvre pas Expo Go.
+- **Célébrations affichées dans un calque** et non dans une fenêtre native, et **boutique / sites ouverts en écran normal** : sur iOS, une fenêtre native recouvre les messages et refuse de s'ouvrir pendant qu'une autre se ferme.
+- **Barre d'onglets agrandie de la marge du bas**, formulaire de saisie remonté au-dessus du clavier (le pavé numérique de l'iPhone n'a pas de touche « Terminé »).
+- **Dessins des mini-jeux libérés à la main sur le web seulement** — sur téléphone, l'affichage peut encore s'en servir.

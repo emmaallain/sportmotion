@@ -1,6 +1,7 @@
 import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { Text } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '@/i18n';
 import { useAthletes } from '@/state/athletesStore';
@@ -15,6 +16,8 @@ const icon = (emoji: string) =>
   };
 
 export default function TabsLayout() {
+  // an explicit height replaces the automatic one: leave room for the iPhone home indicator
+  const insets = useSafeAreaInsets();
   const onboardingDone = useGame((s) => s.game.onboardingDone);
   const chestReady = useGame((s) => s.game.days[s.today]?.chest === 'ready');
   const tutorial = useUi((s) => s.tutorial);
@@ -32,7 +35,11 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.primaryDark,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, height: 64 },
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+          height: 64 + insets.bottom,
+        },
         tabBarLabelStyle: { fontSize: font.small - 1, fontWeight: '700' },
       }}
     >

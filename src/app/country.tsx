@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { COUNTRIES, flagEmoji } from '@/game/athletes';
@@ -53,6 +53,7 @@ export default function CountryScreen() {
           data={countries}
           keyExtractor={(c) => c.code}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           style={styles.list}
           contentContainerStyle={styles.items}
           ListEmptyComponent={<Body muted>{t.athletes.country.none}</Body>}
@@ -62,7 +63,10 @@ export default function CountryScreen() {
               accessibilityRole="radio"
               accessibilityState={{ checked: item.code === code }}
               accessibilityLabel={item.name}
-              onPress={() => setCode(item.code)}
+              onPress={() => {
+                Keyboard.dismiss(); // uncovers the confirm button
+                setCode(item.code);
+              }}
               style={[styles.item, item.code === code && styles.selected]}
             >
               <Text style={styles.flag}>{flagEmoji(item.code)}</Text>

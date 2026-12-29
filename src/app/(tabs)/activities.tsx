@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { Modal, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   addManualActivity,
@@ -56,6 +66,7 @@ function ActivityRow({ activity, counted }: { activity: Activity; counted: boole
 }
 
 function ManualForm({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const insets = useSafeAreaInsets();
   const [type, setType] = useState<ActivityType>('walk');
   const [duration, setDuration] = useState('30');
   const [steps, setSteps] = useState('');
@@ -78,8 +89,20 @@ function ManualForm({ visible, onClose }: { visible: boolean; onClose: () => voi
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View style={styles.sheet} accessibilityViewIsModal>
+      {/* the number pad has no "done" key and would hide the save button on iPhone */}
+      <KeyboardAvoidingView
+        style={styles.backdrop}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView
+          style={[styles.sheet, { marginTop: insets.top + spacing.sm }]}
+          contentContainerStyle={[
+            styles.sheetContent,
+            { paddingBottom: spacing.xl + insets.bottom },
+          ]}
+          keyboardShouldPersistTaps="handled"
+          accessibilityViewIsModal
+        >
           <Title>{t.activities.manualTitle}</Title>
           <Body muted>{t.activities.manualHint}</Body>
 
@@ -137,8 +160,8 @@ function ManualForm({ visible, onClose }: { visible: boolean; onClose: () => voi
               style={styles.flex}
             />
           </View>
-        </View>
-      </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -393,11 +416,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
-    padding: spacing.xl,
-    gap: spacing.md,
     width: '100%',
     maxWidth: 640,
+    flexGrow: 0,
   },
+  sheetContent: { padding: spacing.xl, gap: spacing.md },
   fieldLabel: { fontSize: font.body, fontWeight: '700', color: colors.text },
   input: {
     borderWidth: 1,

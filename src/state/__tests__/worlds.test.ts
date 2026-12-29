@@ -12,8 +12,13 @@ import { recordActivity } from '../activeDays';
 import { nowMs } from '../clock';
 import { flushSave, useGame } from '../gameStore';
 import { useSettings } from '../settingsStore';
-import { canSwitchNow, hydrateWorlds, selectWorld, switchActiveWorld } from '../worldActions';
-import { refreshActiveDay } from '../worldActions';
+import {
+  canSwitchNow,
+  hydrateWorlds,
+  refreshActiveDay,
+  selectWorld,
+  switchActiveWorld,
+} from '../worldActions';
 import { useWorlds } from '../worldStore';
 
 const city = () => useGame.getState().game;

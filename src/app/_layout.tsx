@@ -51,14 +51,15 @@ export default function RootLayout() {
         <StatusBar style="dark" />
         {hydrated ? (
           <>
+            {/* No `presentation: 'modal'`: on iOS it would cover the messages and celebrations. */}
             <Stack screenOptions={{ headerShown: false }}>
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
-              <Stack.Screen name="shop" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="shop" options={{ animation: 'slide_from_bottom' }} />
               <Stack.Screen name="interior/[id]" />
               <Stack.Screen name="worlds" options={{ animation: 'fade' }} />
               <Stack.Screen name="country" options={{ animation: 'fade' }} />
-              <Stack.Screen name="sites" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="sites" options={{ animation: 'slide_from_bottom' }} />
               <Stack.Screen name="games" options={{ gestureEnabled: false }} />
             </Stack>
             <AudioManager />

@@ -41,8 +41,12 @@ export default function GameCanvas(props: GameCanvasProps) {
       const next = picture(game.draw(state));
       old.push(next);
       setFrame(next);
-      // keep the few frames that may still be on screen, free the others
-      while (old.length > 4) old.shift()?.dispose();
+      // On the web pictures live outside the garbage collector: free all but the last frames.
+      // On phones the interface thread may still be drawing them, and they are collected.
+      while (old.length > 4) {
+        const past = old.shift();
+        if (Platform.OS === 'web') past?.dispose();
+      }
     };
     const loop = (now: number) => {
       const elapsed = last === null ? 0 : Math.min(0.1, (now - last) / 1000);
