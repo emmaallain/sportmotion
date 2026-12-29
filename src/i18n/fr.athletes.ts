@@ -140,7 +140,7 @@ export const frAthletes = {
     thresholds: '40 points : 1 argent · 80 points : 2 argents',
     assist: (percent: number) => `Votre entraînement facilite ce jeu : +${percent} %`,
     finished: (name: string, silver: number) =>
-      silver > 0 ? `${name} : +${silver} argent` : `${name} : ce sera pour demain !`,
+      silver > 0 ? `${name} : +${silver} argent` : `${name} : pas de médaille cette fois.`,
     over: 'C’est fini pour ce soir. À demain !',
     playedTitle: 'Joués ce soir',
     quit: 'Quitter',

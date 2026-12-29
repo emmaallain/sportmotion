@@ -108,6 +108,8 @@ export class FakeDb {
   tables: Record<string, Row[]> = { profiles: [{ id: 'user-1' }] };
   keys: Record<string, string[]> = {
     game_states: ['user_id'],
+    world_selection: ['user_id'],
+    athletes_states: ['user_id'],
     balances: ['user_id'],
     profiles: ['id'],
     activities: ['user_id', 'id'],

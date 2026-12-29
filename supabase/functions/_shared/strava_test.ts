@@ -236,3 +236,22 @@ Deno.test('disconnect: revokes on Strava and deletes the tokens', async () => {
   assert(strava.calls[0]?.url.includes('/oauth/deauthorize'), 'deauthorize called');
   assertEquals(db.tables.strava_connections?.length, 0);
 });
+
+Deno.test('sync: feeds the active world, and only from the moment it was entered', async () => {
+  const db = new FakeDb();
+  connected(db);
+  db.tables.world_selection = [
+    {
+      user_id: 'user-1',
+      version: 1,
+      state: { version: 1, active: 'athletes', switchedAtMs: Date.parse('2026-06-15T10:00:00Z') },
+    },
+  ];
+  const strava = fakeStrava({
+    activities: [run(1), run(2, { start_date: '2026-06-15T11:00:00Z' })],
+  });
+  const body = await (await handleSync(post({ today: TODAY }), deps(db, strava))).json();
+  assertEquals([body.world, body.added], ['athletes', 1]);
+  assertEquals(db.tables.game_states, undefined);
+  assertEquals(db.tables.athletes_states?.length, 1);
+});

@@ -1,8 +1,7 @@
-# Village des athlètes — Game Design (à valider)
+# Village des athlètes — Game Design
 
-> **Statut : proposition, rien n'est codé.** Les points marqués ✋ sont des propositions qui
-> n'ont pas encore été discutées. Les chiffres sont des ordres de grandeur : ils seront réglés
-> avec une simulation, comme pour la ville.
+> **Statut : validé et développé.** Les chiffres ci-dessous sont ceux du jeu, réglés avec
+> `npm run simulate:athletes`.
 
 ## 1. En bref
 
@@ -34,14 +33,14 @@ joue le soir quelques mini-jeux gagnés en bougeant.
 ### Pas de double gain
 
 Seul le monde actif reçoit l'activité. Après un changement, **seules les activités commencées
-après le changement comptent dans le nouveau monde** ✋. Sans cette règle, Apple Santé
+après le changement comptent dans le nouveau monde**. Sans cette règle, Apple Santé
 renverrait les pas du matin au second monde et la même marche rapporterait deux fois.
 
 ### Le monde quitté est en pause
 
 - Rien n'est perdu : constructions, médailles, série et jokers sont conservés.
 - Les jours passés dans l'autre monde ne comptent pas comme manqués.
-- Garde-fou ✋ : une pause est gratuite **une fois par période de 7 jours**. Au-delà, le jour du
+- Garde-fou : une pause est gratuite **une fois par période de 7 jours**. Au-delà, le jour du
   départ est jugé normalement (joker ou série interrompue). Sinon, il suffirait de changer de
   monde à chaque jour sans sport pour ne jamais perdre sa série.
 
@@ -73,7 +72,7 @@ renverrait les pas du matin au second monde et la même marche rapporterait deux
 
 - Plafond : 160 bronzes de base par jour. La série multiplie les bronzes de ×1 à ×3, avec les
   mêmes paliers que la ville.
-- **Les mini-jeux ne donnent jamais d'or** ✋ : les grandes étapes viennent toujours du mouvement.
+- **Les mini-jeux ne donnent jamais d'or** : les grandes étapes viennent toujours du mouvement.
 - Mêmes contrôles anti-triche que la ville ; saisie manuelle à 50 %.
 
 ## 5. Les mini-jeux du soir
@@ -87,7 +86,7 @@ renverrait les pas du matin au second monde et la même marche rapporterait deux
 | + 30 min de sport                         | 2             |
 | + 15 min de stretching (journée complète) | 3, le maximum |
 
-- Ouverts de 18 h à minuit. L'heure d'ouverture est réglable entre 17 h et 21 h ✋.
+- Ouverts de 18 h à minuit. L'heure d'ouverture est réglable entre 17 h et 21 h.
 - Pour chaque partie, le jeu propose **3 mini-jeux tirés au sort** ; on en choisit un.
 - **3 essais** par mini-jeu, le meilleur compte. Un essai dure 30 à 60 secondes.
 - Une partie non jouée est perdue à minuit, sans reproche ni pénalité.
@@ -110,7 +109,7 @@ sports pourront s'ajouter ensuite (tennis de table, penalty, escalade…).
 ### L'activité aide à jouer
 
 Chaque sport pratiqué entraîne une discipline. Une discipline entraînée rend le jeu un peu plus
-facile (cible plus large, cadence plus tolérante), jusqu'à +25 % ✋.
+facile (cible plus large, cadence plus tolérante), jusqu'à +25 %.
 
 | Vrai sport                 | Discipline   | Jeux aidés             |
 | -------------------------- | ------------ | ---------------------- |
@@ -148,14 +147,22 @@ jusqu'au **niveau 3** ; son apparence change à chaque niveau. Même style visue
 | Grand stade               | 3     | mini-jeu Haies                                         |
 | Arche des champions       | 4     | monument final (or)                                    |
 
+### Prix
+
+- Ouvrir une parcelle : 6 à 18 argents à l'étape 1, 55 à 75 à l'étape 2, 60 à 120 ensuite.
+- Niveau 1 : 80 à 1 000 bronzes. Niveau 2 : 350 à 1 300 bronzes + 18 argents. Niveau 3 : 1 400 à
+  3 200 bronzes + 40 argents.
+- Monuments : 15 or (place des drapeaux), 60 or (arche).
+- Le niveau 2 s'ouvre à l'étape 2, le niveau 3 à l'étape 4 (étape 3 pour les logements).
+
 ### Les étapes
 
-| Étape                    | Condition pour passer à la suivante                | Durée visée ✋ |
-| ------------------------ | -------------------------------------------------- | -------------- |
-| 1. Camp d'entraînement   | 4 sites construits, 3 délégations, 10 or           | ~10 jours      |
-| 2. Village national      | 8 sites, 8 délégations, 40 or                      | ~4 semaines    |
-| 3. Village international | tous les sites au niveau 2, 16 délégations, 100 or | ~8 semaines    |
-| 4. Capitale des athlètes | fin de la première version                         | —              |
+| Étape                    | Condition pour passer à la suivante                | Joueur régulier | Sans jamais jouer le soir |
+| ------------------------ | -------------------------------------------------- | --------------- | ------------------------- |
+| 1. Camp d'entraînement   | 4 sites construits, 3 délégations, 13 or           | 10 jours        | 10 jours                  |
+| 2. Village national      | 8 sites, 8 délégations, 40 or                      | 30 jours        | 50 jours                  |
+| 3. Village international | tous les sites au niveau 2, 16 délégations, 100 or | 50 jours        | 75 jours                  |
+| 4. Capitale des athlètes | fin de la première version                         | —               | —                         |
 
 Pour ces conditions, l'or est compté depuis le début : le dépenser ne fait pas reculer.
 
@@ -166,7 +173,7 @@ Pour ces conditions, l'or est compté depuis le début : le dépenser ne fait pa
 - Les autres pays arrivent quand les logements et les étapes progressent, avec une petite scène
   d'arrivée. Ils sont tirés au sort dans une liste de vrais pays.
 - Chaque délégation a une discipline forte : elle donne un léger bonus d'entraînement dans
-  cette discipline ✋. Ce sont des affinités de jeu, sans jugement sur les pays réels.
+  cette discipline. Ce sont des affinités de jeu, sans jugement sur les pays réels.
 - Les athlètes se promènent dans le village et s'entraînent sur les sites (animation simple).
 
 ## 8. Nom et marques

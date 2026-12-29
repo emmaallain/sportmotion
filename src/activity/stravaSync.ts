@@ -8,6 +8,8 @@ import {
   isStravaAvailable,
   requestStravaSync,
 } from '@/data/strava';
+import { useAthletes } from '@/state/athletesStore';
+import { currentDayKey } from '@/state/clock';
 import { useGame } from '@/state/gameStore';
 import { useSettings } from '@/state/settingsStore';
 
@@ -37,13 +39,14 @@ export function syncStrava(): Promise<number | null> {
   if (syncing) return syncing;
   syncing = (async () => {
     if (!isStravaAvailable() || !useSettings.getState().stravaEnabled) return null;
-    const result = await requestStravaSync(useGame.getState().today);
+    const result = await requestStravaSync(currentDayKey());
     if (!result.ok) {
       // revoked on strava.com: stop asking until the player connects again
       if (result.code === 'not_connected') useSettings.getState().setStravaEnabled(false);
       return null;
     }
-    useGame.getState().adopt(result.state, result.events);
+    if (result.world === 'city') useGame.getState().adopt(result.state, result.events);
+    else useAthletes.getState().adopt(result.state, result.events);
     return result.added;
   })().finally(() => {
     syncing = null;

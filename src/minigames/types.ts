@@ -71,6 +71,8 @@ export const rect = (
   fill,
   stroke,
 });
+/** Full-width band running past the edges of the field, whatever the shape of the screen. */
+export const band = (y: number, h: number, fill: string): DrawOp => rect(-900, y, 2160, h, fill);
 export const disc = (
   cx: number,
   cy: number,

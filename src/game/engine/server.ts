@@ -20,6 +20,8 @@ export interface ServerEnv {
   rand: () => number;
   /** Simulated activities are refused unless the project explicitly allows them (demo). */
   allowMockActivities: boolean;
+  /** When the active world was entered: earlier activities belong to the other world. */
+  activeSinceMs?: number | null;
 }
 
 export type ServerErrorCode =
@@ -66,7 +68,7 @@ export function isPlausibleToday(today: unknown, now: number): today is string {
   return today >= dayKeyAtOffset(now, -12 * 60) && today <= dayKeyAtOffset(now, 14 * 60);
 }
 
-function sanitizeActivity(raw: unknown): Activity | null {
+export function sanitizeActivity(raw: unknown): Activity | null {
   if (!raw || typeof raw !== 'object') return null;
   const a = raw as Record<string, unknown>;
   const optionalNumber = (v: unknown) => v === undefined || v === null || typeof v === 'number';
@@ -94,6 +96,21 @@ function sanitizeActivity(raw: unknown): Activity | null {
   if (typeof a.steps === 'number') activity.steps = a.steps;
   if (typeof a.distanceKm === 'number') activity.distanceKm = a.distanceKm;
   return activity;
+}
+
+/** Why a well-formed activity cannot be reported by a device, or null. */
+export function refuseActivity(
+  activity: Activity,
+  today: string,
+  env: ServerEnv,
+): 'mock_not_allowed' | 'activity_out_of_window' | null {
+  if (activity.source === 'mock' && !env.allowMockActivities) return 'mock_not_allowed';
+  // An activity belongs to the day it is reported for, and cannot come from the future.
+  const dayStart = Date.parse(`${addDays(today, -1)}T00:00:00Z`) - 14 * HOUR;
+  const earliest = Math.max(dayStart, env.activeSinceMs ?? 0);
+  return activity.startMs < earliest || activity.startMs > env.now + 14 * HOUR
+    ? 'activity_out_of_window'
+    : null;
 }
 
 /** Keeps a state loaded from storage usable even if it predates newer fields. */
@@ -137,14 +154,8 @@ export function processRequest(
   if (command.type === 'add_activity') {
     const activity = sanitizeActivity(command.activity);
     if (!activity) return reject(400, { code: 'bad_request' });
-    if (activity.source === 'mock' && !env.allowMockActivities) {
-      return reject(422, { code: 'mock_not_allowed' });
-    }
-    // An activity belongs to the day it is reported for, and cannot come from the future.
-    const dayStart = Date.parse(`${addDays(today, -1)}T00:00:00Z`) - 14 * HOUR;
-    if (activity.startMs < dayStart || activity.startMs > env.now + 14 * HOUR) {
-      return reject(422, { code: 'activity_out_of_window' });
-    }
+    const refusal = refuseActivity(activity, today, env);
+    if (refusal) return reject(422, { code: refusal });
     command = { type: 'add_activity', activity };
   }
 
@@ -158,6 +169,19 @@ export interface StravaImportResult {
   events: GameEvent[];
   added: number;
   skipped: number;
+}
+
+/** The player's current day only, and only what the active world may count. Longest first. */
+export function stravaActivitiesOfDay(
+  activities: readonly StravaActivity[],
+  today: string,
+  sinceMs: number | null = null,
+): Activity[] {
+  return activities
+    .filter((a) => stravaLocalDay(a) === today)
+    .map(stravaToActivity)
+    .filter((a): a is Activity => a !== null && a.startMs >= (sinceMs ?? 0))
+    .sort((a, b) => b.durationMin - a.durationMin);
 }
 
 /**
@@ -174,13 +198,7 @@ export function importStravaActivities(
   const events: GameEvent[] = [];
   let added = 0;
   let skipped = 0;
-  // longest first: when two overlap, the engine keeps the longest
-  const mapped = activities
-    .filter((a) => stravaLocalDay(a) === today)
-    .map(stravaToActivity)
-    .filter((a): a is Activity => a !== null)
-    .sort((a, b) => b.durationMin - a.durationMin);
-  for (const activity of mapped) {
+  for (const activity of stravaActivitiesOfDay(activities, today, env.activeSinceMs)) {
     const result = applyCommand(
       state,
       { type: 'add_activity', activity },

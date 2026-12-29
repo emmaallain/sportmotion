@@ -1,3 +1,5 @@
+import { reviveAthletes } from '@/game/athletes';
+import type { AthletesEvent, AthletesState } from '@/game/athletes';
 import { reviveState } from '@/game/engine';
 import type { GameEvent, GameState } from '@/game/engine';
 
@@ -10,7 +12,8 @@ export interface StravaConnection {
 }
 
 export type StravaSyncResult =
-  | { ok: true; state: GameState; events: GameEvent[]; added: number }
+  | { ok: true; world: 'city'; state: GameState; events: GameEvent[]; added: number }
+  | { ok: true; world: 'athletes'; state: AthletesState; events: AthletesEvent[]; added: number }
   | { ok: false; code: 'not_connected' | 'not_configured' | 'network' };
 
 /** Strava needs the backend: the client secret and the tokens must stay on a server. */
@@ -60,11 +63,19 @@ export async function requestStravaSync(today: string): Promise<StravaSyncResult
     });
     const body = await readBody(data, error);
     if (body?.ok === true && body.state) {
+      const added = typeof body.added === 'number' ? body.added : 0;
+      if (body.world === 'athletes') {
+        const state = reviveAthletes(body.state);
+        if (!state) return { ok: false, code: 'network' };
+        const events = (body.events as AthletesEvent[] | undefined) ?? [];
+        return { ok: true, world: 'athletes', state, events, added };
+      }
       return {
         ok: true,
+        world: 'city',
         state: reviveState(body.state),
         events: (body.events as GameEvent[] | undefined) ?? [],
-        added: typeof body.added === 'number' ? body.added : 0,
+        added,
       };
     }
     const code = (body?.error as { code?: string } | undefined)?.code;

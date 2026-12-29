@@ -63,7 +63,7 @@ describe('syncStrava', () => {
     useSettings.setState({ stravaEnabled: true });
     const state = createInitialState();
     state.balances.pulses = 95;
-    mockSync.mockResolvedValue({ ok: true, state, events: [], added: 2 });
+    mockSync.mockResolvedValue({ ok: true, world: 'city', state, events: [], added: 2 });
     expect(await syncStrava()).toBe(2);
     expect(mockSync).toHaveBeenCalledWith(useGame.getState().today);
     expect(useGame.getState().game.balances.pulses).toBe(95);
@@ -88,7 +88,13 @@ describe('connectStrava', () => {
   it('opens the consent page and syncs once connected', async () => {
     mockAuthorizeUrl.mockResolvedValue('https://www.strava.com/oauth/authorize?x=1');
     mockOpen.mockResolvedValue({ type: 'success', url: 'sportmotion://profile?strava=connected' });
-    mockSync.mockResolvedValue({ ok: true, state: createInitialState(), events: [], added: 0 });
+    mockSync.mockResolvedValue({
+      ok: true,
+      world: 'city',
+      state: createInitialState(),
+      events: [],
+      added: 0,
+    });
     expect(await connectStrava()).toBe('connected');
     expect(mockAuthorizeUrl).toHaveBeenCalledWith('sportmotion://profile');
     expect(mockOpen).toHaveBeenCalledWith(
@@ -111,7 +117,13 @@ describe('connectStrava', () => {
   });
 
   it('finishes a web return and can unlink', async () => {
-    mockSync.mockResolvedValue({ ok: true, state: createInitialState(), events: [], added: 0 });
+    mockSync.mockResolvedValue({
+      ok: true,
+      world: 'city',
+      state: createInitialState(),
+      events: [],
+      added: 0,
+    });
     expect(await finishStravaConnect('connected')).toBe('connected');
     expect(useSettings.getState().stravaEnabled).toBe(true);
     expect(await finishStravaConnect('denied')).toBe('denied');

@@ -1,6 +1,6 @@
 import type { DrawOp } from '@/render/draw';
 
-import { FIELD_W, clamp, disc, rect, seg } from './types';
+import { band, FIELD_W, clamp, disc, rect, seg } from './types';
 import type { MiniGame } from './types';
 
 const ARROWS = 5;
@@ -69,7 +69,7 @@ export const archery: MiniGame<State> = {
   },
   draw: (s) => {
     const ops: DrawOp[] = [
-      rect(0, 300, FIELD_W, 220, '#8DB667'),
+      band(300, 900, '#8DB667'),
       seg(CX - 60, 380, CX, 200, '#8B5E3A', 9),
       seg(CX + 60, 380, CX, 200, '#8B5E3A', 9),
     ];

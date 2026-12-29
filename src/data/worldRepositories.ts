@@ -42,7 +42,11 @@ export async function loadWorlds(): Promise<WorldsState | null> {
         .from('world_selection')
         .select('state')
         .maybeSingle();
-      if (!error) return data ? reviveWorlds(data.state) : null;
+      if (!error) {
+        const worlds = data ? reviveWorlds(data.state) : null;
+        if (worlds) await saveWorlds(worlds); // copy for the next offline start
+        return worlds;
+      }
     } catch {
       // offline: fall through to the local copy
     }

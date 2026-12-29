@@ -21,3 +21,9 @@ verify_jwt = true
 # that request. The single-use `state` value identifies the player instead.
 [functions.strava-callback]
 verify_jwt = false
+
+[functions.world-switch]
+verify_jwt = true
+
+[functions.athletes-command]
+verify_jwt = true

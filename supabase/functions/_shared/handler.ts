@@ -11,6 +11,8 @@ import { ALL_MATERIALS } from './game/economy/types.ts';
 import type { GameCommand } from './game/engine/commands.ts';
 import { processRequest, reviveState } from './game/engine/server.ts';
 import type { GameState } from './game/engine/state.ts';
+import { reviveWorlds } from './game/worlds/index.ts';
+import type { WorldsState } from './game/worlds/index.ts';
 import { levelFromXp } from './game/progression/levels.ts';
 
 export const CORS = {
@@ -26,7 +28,7 @@ export function json(status: number, body: unknown): Response {
   });
 }
 
-const MAX_ATTEMPTS = 3;
+export const MAX_ATTEMPTS = 3;
 
 /** Writes the read-model tables from the new state. Failures are logged, never fatal. */
 async function project(
@@ -168,10 +170,50 @@ export function serverEnv() {
   };
 }
 
+/** The player's selection; players from before the second world have none (= the city). */
+export async function activeWorld(
+  admin: SupabaseClient,
+  userId: string,
+): Promise<WorldsState | null> {
+  const { data, error } = await admin
+    .from('world_selection')
+    .select('state')
+    .eq('user_id', userId)
+    .maybeSingle();
+  return error ? null : reviveWorlds(data?.state ?? null);
+}
+
 /** What `compute` must return: an HTTP status and a body carrying the resulting state. */
 export interface Computed {
   status: number;
   body: { ok: boolean; state: GameState } & Record<string, unknown>;
+}
+
+/** Stores `state` with an optimistic lock: "conflict" when another request wrote in between. */
+export async function saveVersioned(
+  admin: SupabaseClient,
+  table: string,
+  userId: string,
+  row: { version: number } | null,
+  state: unknown,
+): Promise<'saved' | 'conflict' | 'error'> {
+  const updatedAt = new Date().toISOString();
+  if (!row) {
+    const { error } = await admin
+      .from(table)
+      .insert({ user_id: userId, state, version: 1, updated_at: updatedAt });
+    if (!error) return 'saved';
+    // unique violation: another request created the row first
+    return error.code === '23505' ? 'conflict' : 'error';
+  }
+  const { data, error } = await admin
+    .from(table)
+    .update({ state, version: row.version + 1, updated_at: updatedAt })
+    .eq('user_id', userId)
+    .eq('version', row.version)
+    .select('version');
+  if (error) return 'error';
+  return (data?.length ?? 0) === 1 ? 'saved' : 'conflict';
 }
 
 /**
@@ -199,28 +241,9 @@ export async function transact(
 
     const before = reviveState(row?.state ?? null);
     const next = response.body.state;
-    const updatedAt = new Date().toISOString();
-    let saved = false;
-    if (row) {
-      const { data, error } = await admin
-        .from('game_states')
-        .update({ state: next, version: row.version + 1, updated_at: updatedAt })
-        .eq('user_id', userId)
-        .eq('version', row.version)
-        .select('version');
-      if (error) return json(500, { ok: false, error: { code: 'storage' } });
-      saved = (data?.length ?? 0) === 1;
-    } else {
-      const { error } = await admin
-        .from('game_states')
-        .insert({ user_id: userId, state: next, version: 1, updated_at: updatedAt });
-      // A unique violation means another request created the row first: retry on top of it.
-      if (error && error.code !== '23505') {
-        return json(500, { ok: false, error: { code: 'storage' } });
-      }
-      saved = !error;
-    }
-    if (!saved) continue; // someone else wrote in between: replay on the fresh state
+    const saved = await saveVersioned(admin, 'game_states', userId, row, next);
+    if (saved === 'error') return json(500, { ok: false, error: { code: 'storage' } });
+    if (saved === 'conflict') continue; // someone else wrote in between: replay on the fresh state
 
     if (reset) {
       await Promise.all([
@@ -251,7 +274,12 @@ export async function handle(req: Request, options: HandlerOptions = {}): Promis
     return json(400, { ok: false, error: { code: 'bad_request' } });
   }
 
-  const env = serverEnv();
+  const worlds = await activeWorld(admin, userId);
+  if (!worlds) return json(500, { ok: false, error: { code: 'storage' } });
+  if (worlds.active === 'athletes') {
+    return json(409, { ok: false, error: { code: 'world_inactive' } });
+  }
+  const env = { ...serverEnv(), activeSinceMs: worlds.switchedAtMs };
   const today = (request as { today?: unknown } | null)?.today;
   // "reset" is an account action, not a game command: it starts a brand new game.
   const reset = (request as { action?: unknown } | null)?.action === 'reset';

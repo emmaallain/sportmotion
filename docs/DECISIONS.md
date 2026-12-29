@@ -117,3 +117,20 @@ Chaque ligne : la décision, puis sa justification.
 - **Pas estimés depuis la distance** pour la marche et la course venues de Strava ; activité saisie à la main dans Strava = saisie manuelle (50 %).
 - **Seules les activités du jour sont importées**, comme pour toutes les sources — rattraper la veille demanderait de rouvrir une journée déjà soldée (série, coffre).
 - **Rien de tout cela n'a pu être testé en réel** (ni appareil, ni compte Apple, ni identifiants Strava, ni projet Supabase) : la configuration native est validée par `expo prebuild`, les ponts par le typage contre les vraies API, Strava par un faux serveur.
+
+## Deux mondes et Village des athlètes
+
+- **La ville n'est pas modifiée** : son moteur, ses prix et le format de sa sauvegarde sont inchangés. Un test et un parcours navigateur vérifient qu'une sauvegarde existante s'ouvre à l'identique, sans écran de choix.
+- **Deux corrections communes aux deux mondes** (import Santé) : l'heure de pas en cours est mise à jour quand le compteur monte (elle était figée à la première lecture), et une séance enregistrée l'emporte toujours sur les pas de fond de la même heure (elle était refusée).
+- **Pause gratuite comptée par monde**, une fois tous les 7 jours ; ni le jour du départ ni celui du retour ne sont alors jugés. Au-delà, le jour du départ compte normalement.
+- **« Recommencer à zéro » n'efface que le monde actif** et ne touche plus au calendrier de démonstration, que les deux mondes partagent.
+- **Améliorer un site coûte aussi de l'argent** (18 puis 40) — ajout par rapport au game design : la simulation montrait que l'argent s'accumulait sans usage et que jouer aux mini-jeux ne changeait rien à la progression.
+- **13 or au lieu de 10 pour l'étape 1**, pour tomber sur 10 jours avec l'or des séries.
+- **Un mini-jeu de plus pour le stretching comme pour le sport** : 5 000 pas + l'un des deux = 2 jeux, les trois quêtes = 3.
+- **Un essai est compté dès qu'il commence** et les 3 propositions sont mémorisées — sinon il suffirait de quitter pour rejouer ou retirer au sort.
+- **Une délégation arrive à chaque journée complète** tant que les logements ont de la place ; la première dès leur construction.
+- **64 pays au choix**, drapeaux affichés en emoji (sur Windows, le navigateur montre les deux lettres du pays). Dans le village, les mâts portent les couleurs du pays, pas une reproduction exacte du drapeau. Les disciplines fortes sont réparties arbitrairement.
+- **Mini-jeux écrits comme des simulations pures** (`src/minigames`) : temps + touches → dessin. Des robots de niveaux différents y jouent dans les tests pour vérifier qu'un bon joueur dépasse 80, qu'un joueur maladroit marque quelque chose et qu'on ne gagne rien sans jouer.
+- **« Simuler la soirée »** dans le panneau de démonstration, pour essayer les mini-jeux en journée.
+- **Pas de son propre au village** : il reprend les trois ambiances existantes selon l'étape.
+- **Limites du serveur** : le score d'un mini-jeu ne peut pas être vérifié (récompense plafonnée à 6 argents par soir), l'heure d'ouverture non plus, et un joueur qui change la date de son téléphone peut gagner un changement de monde en avance de quelques heures.

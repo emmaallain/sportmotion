@@ -18,7 +18,9 @@ import {
   tokenNeedsRefresh,
 } from './game/integrations/strava.ts';
 import type { StravaActivity } from './game/integrations/strava.ts';
-import { CORS, adminClient, authenticate, json, serverEnv, transact } from './handler.ts';
+import { importStravaAthletes } from './game/athletes/server.ts';
+import { CORS, activeWorld, adminClient, authenticate, json, serverEnv, transact } from './handler.ts';
+import { transactAthletes } from './worlds.ts';
 
 export interface StravaDeps {
   admin: SupabaseClient;
@@ -221,14 +223,21 @@ export async function handleSync(req: Request, deps: StravaDeps): Promise<Respon
   const activities = (await res.json()) as StravaActivity[];
   if (!Array.isArray(activities)) return json(502, { ok: false, error: { code: 'strava_unavailable' } });
 
-  const env = serverEnv();
-  const response = await transact(deps.admin, userId, today, (stored) => {
-    const result = importStravaActivities(stored, activities, today, env);
-    return {
-      status: 200,
-      body: { ok: true, state: result.state, events: result.events, added: result.added },
-    };
-  });
+  // Only the active world earns, from the moment it was entered.
+  const worlds = await activeWorld(deps.admin, userId);
+  if (!worlds) return json(500, { ok: false, error: { code: 'storage' } });
+  const env = { ...serverEnv(), activeSinceMs: worlds.switchedAtMs };
+  const world = worlds.active ?? 'city';
+  const response =
+    world === 'city'
+      ? await transact(deps.admin, userId, today, (stored) => ({
+          status: 200,
+          body: { ok: true, world, ...importStravaActivities(stored, activities, today, env) },
+        }))
+      : await transactAthletes(deps.admin, userId, (stored) => ({
+          status: 200,
+          body: { ok: true, world, ...importStravaAthletes(stored, activities, today, env) },
+        }));
   if (response.status === 200) {
     await deps.admin
       .from('strava_connections')

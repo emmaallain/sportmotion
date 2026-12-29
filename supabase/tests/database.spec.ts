@@ -355,3 +355,23 @@ describe('row level security — Strava', () => {
     ).rejects.toThrow();
   });
 });
+
+describe('row level security — worlds', () => {
+  it('lets a player read their own worlds and write none of them', async () => {
+    await as(
+      null,
+      `insert into public.world_selection (user_id, state) values ('${ALICE}', '{"active":"athletes"}');`,
+    );
+    await as(
+      null,
+      `insert into public.athletes_states (user_id, state) values ('${ALICE}', '{"medals":{"gold":1}}')`,
+    );
+    for (const table of ['world_selection', 'athletes_states']) {
+      expect(await as(ALICE, `select user_id from public.${table}`)).toEqual([{ user_id: ALICE }]);
+      expect(await as(BOB, `select user_id from public.${table}`)).toEqual([]);
+      await denied(ALICE, `update public.${table} set state = '{"medals":{"gold":999}}'`);
+      await denied(ALICE, `delete from public.${table}`);
+      await denied(BOB, `insert into public.${table} (user_id, state) values ('${BOB}', '{}')`);
+    }
+  });
+});

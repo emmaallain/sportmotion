@@ -1,6 +1,6 @@
 import type { DrawOp } from '@/render/draw';
 
-import { FIELD_W, disc, rect, runner, seg } from './types';
+import { band, FIELD_W, disc, rect, runner, seg } from './types';
 import type { MiniGame } from './types';
 
 const HURDLES = 12;
@@ -69,7 +69,7 @@ export const hurdles: MiniGame<State> = {
         );
       }
     }
-    ops.push(rect(0, 270, FIELD_W, 110, '#B9604A'), rect(0, 380, FIELD_W, 140, '#8DB667'));
+    ops.push(band(270, 110, '#B9604A'), band(380, 900, '#8DB667'));
     ops.push(seg(0, 272, FIELD_W, 272, '#F4F1E8', 3), seg(0, 378, FIELD_W, 378, '#F4F1E8', 3));
     for (const h of s.hurdles) {
       const x = h.x - s.x;

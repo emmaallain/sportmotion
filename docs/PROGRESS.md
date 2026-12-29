@@ -26,6 +26,16 @@ Légende : ✅ terminé · 🚧 en cours · ⬜ à faire
 | Apple Santé / Health Connect        | ✅ écrit     | tests de la logique ; **non testé sur appareil** |
 | Strava (OAuth + import serveur)     | ✅ écrit     | tests avec faux Strava ; **non testé en réel**   |
 
+## Second monde : Village des athlètes
+
+| Étape                                              | État     | Vérification                                                |
+| -------------------------------------------------- | -------- | ----------------------------------------------------------- |
+| Deux mondes (choix, changement quotidien, pause)   | ✅       | tests + parcours navigateur, ville existante intacte        |
+| Règles et équilibrage                              | ✅       | tests + `npm run simulate:athletes`                         |
+| Village (13 sites, 3 niveaux, délégations)         | ✅       | tests + captures                                            |
+| 6 mini-jeux + récupération                         | ✅       | robots de test + navigateur ; **non essayés sur téléphone** |
+| Mode en ligne (`world-switch`, `athletes-command`) | ✅ écrit | Deno + Postgres embarqué ; **pas testé sur un vrai projet** |
+
 ## Reste à faire
 
 Voir la liste dans la description de la Pull Request et dans le README.

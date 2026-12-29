@@ -1,6 +1,6 @@
 import type { DrawOp } from '@/render/draw';
 
-import { FIELD_W, clamp, disc, rect, seg } from './types';
+import { band, FIELD_W, clamp, disc, rect, seg } from './types';
 import type { MiniGame } from './types';
 
 const DISTANCE = 50;
@@ -91,7 +91,7 @@ export const swimming: MiniGame<State> = {
       disc(180, 168, 13, '#E2B93B', '#B58F22'),
     );
     if (s.splash > 0) ops.push(disc(180 + s.arm * 42, 150, 10, '#FFFFFF90'));
-    ops.push(rect(0, BREATH_ZONE, FIELD_W, 190, '#EFE6D2'));
+    ops.push(band(BREATH_ZONE, 900, '#EFE6D2'));
     ops.push(
       rect(20, 296, 320, 16, '#FFFFFF80'),
       rect(20, 296, 320 * s.air, 16, s.air > 0.3 ? '#A5D3E8' : '#C0504A'),

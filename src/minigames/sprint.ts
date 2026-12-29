@@ -1,6 +1,6 @@
 import type { DrawOp } from '@/render/draw';
 
-import { FIELD_W, clamp, disc, rect, runner, seg } from './types';
+import { band, FIELD_W, clamp, disc, rect, runner, seg } from './types';
 import type { MiniGame } from './types';
 
 const DISTANCE = 100;
@@ -66,6 +66,7 @@ export const sprint: MiniGame<State> = {
   input: (s, { kind }) => {
     if (kind !== 'down') return;
     if (s.countdown > 0) {
+      if (s.falseStarts >= 2) return; // no endless restarts for a nervous thumb
       s.falseStarts += 1;
       s.falseFlash = 1;
       s.countdown = 1.4 + s.rand() * 1.4;
@@ -79,10 +80,7 @@ export const sprint: MiniGame<State> = {
     s.speed = Math.min(TOP_SPEED, s.speed + (s.quality > 0 ? 0.7 + 2 * s.quality : -0.8));
   },
   draw: (s) => {
-    const ops: DrawOp[] = [
-      rect(0, 90, FIELD_W, 70, '#8DB667'),
-      rect(0, 160, FIELD_W, 150, '#B9604A'),
-    ];
+    const ops: DrawOp[] = [band(90, 70, '#8DB667'), band(160, 150, '#B9604A')];
     for (let i = 0; i < 9; i++) {
       const x = ((((i * 60 - s.meters * 26) % 540) + 540) % 540) - 60;
       ops.push(
@@ -101,7 +99,7 @@ export const sprint: MiniGame<State> = {
     }
     ops.push(...runner(110, 262, s.stride, '#3C5E9E'));
     ops.push(
-      rect(0, 312, FIELD_W, 208, '#EFE6D2'),
+      band(312, 900, '#EFE6D2'),
       rect(30, 336, 300, 10, '#D9D0BC'),
       rect(30, 336, 3 * s.meters, 10, '#497748'),
     );
