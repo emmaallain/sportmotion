@@ -7,6 +7,7 @@ import { canPlace } from '../city/placement';
 import { rollChest } from '../economy/chest';
 import { addDays } from '../economy/dates';
 import { applyMultiplier, evaluateDay } from '../economy/day';
+import { mergeActivity } from '../economy/plausibility';
 import { completeDay, multiplierForStreak, settleMissedDays } from '../economy/streak';
 import { ALL_MATERIALS, BASIC_MATERIALS } from '../economy/types';
 import type { BasicMaterials, MaterialId, Materials, QuestId } from '../economy/types';
@@ -85,12 +86,10 @@ function addActivity(
   const { activity } = command;
   if (!activity || !isId(activity.id)) return fail({ code: 'invalid' });
   const day = dayRecord(state, ctx.today);
-  if (day.activities.some((a) => a.id === activity.id)) {
-    return fail({ code: 'activity_rejected', reason: 'duplicate' });
-  }
+  const activities = mergeActivity(day.activities, activity);
+  if (!activities) return fail({ code: 'activity_rejected', reason: 'duplicate' });
 
   const before = evaluateDay(day.activities);
-  const activities = [...day.activities, activity];
   const after = evaluateDay(activities);
   const rejection = after.rejected.find((r) => r.id === activity.id);
   if (rejection) return fail({ code: 'activity_rejected', reason: rejection.reason });

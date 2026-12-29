@@ -64,15 +64,27 @@ export function overlaps(a: Activity, b: Activity): boolean {
 }
 
 /**
- * When activities overlap in time only the longest one counts.
- * Deterministic: ties are broken by earliest start, then by id.
+ * Background steps read hour by hour from a health store (see `stepBucketsToActivities`).
+ * They describe a whole hour, not a session.
+ */
+export function isStepBucket(a: Activity): boolean {
+  return (a.source === 'healthkit' || a.source === 'health_connect') && /-steps-\d+$/.test(a.id);
+}
+
+/**
+ * When activities overlap in time only the longest one counts; a real session always wins over
+ * an hour of background steps. Deterministic: ties are broken by earliest start, then by id.
  */
 export function resolveOverlaps(activities: readonly Activity[]): {
   kept: Activity[];
   dropped: Activity[];
 } {
   const byPriority = [...activities].sort(
-    (a, b) => b.durationMin - a.durationMin || a.startMs - b.startMs || a.id.localeCompare(b.id),
+    (a, b) =>
+      Number(isStepBucket(a)) - Number(isStepBucket(b)) ||
+      b.durationMin - a.durationMin ||
+      a.startMs - b.startMs ||
+      a.id.localeCompare(b.id),
   );
   const kept: Activity[] = [];
   const dropped: Activity[] = [];
@@ -105,4 +117,19 @@ export function applyManualLimit(activities: readonly Activity[]): Map<string, n
     remaining -= minutes;
   }
   return counted;
+}
+
+/**
+ * The day's activities with `activity` added. An hour of background steps read again later with
+ * more steps replaces its previous reading. Returns null for a duplicate.
+ */
+export function mergeActivity(
+  existing: readonly Activity[],
+  activity: Activity,
+): Activity[] | null {
+  const previous = existing.find((a) => a.id === activity.id);
+  if (!previous) return [...existing, activity];
+  if (!isStepBucket(previous) || !isStepBucket(activity)) return null;
+  if ((activity.steps ?? 0) <= (previous.steps ?? 0)) return null;
+  return existing.map((a) => (a.id === activity.id ? activity : a));
 }

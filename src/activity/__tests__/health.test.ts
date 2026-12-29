@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-import { evaluateDay } from '@/game/economy';
+import { evaluateDay, mergeActivity } from '@/game/economy';
 
 import {
   HealthConnectProvider,
@@ -172,15 +172,46 @@ describe('syncProvider', () => {
       sent.push(command.activity?.id ?? '');
       return { ok: command.activity?.id !== b.id };
     };
-    const result = await syncProvider(mock, T0 - 6 * HOUR, new Set(), dispatch as never);
+    const result = await syncProvider(mock, T0 - 6 * HOUR, [], dispatch as never);
     expect(result).toEqual({ added: 1, rejected: 1 });
     expect(sent).toEqual([a.id, b.id]);
-    const again = await syncProvider(mock, T0 - 6 * HOUR, new Set([a.id, b.id]), dispatch as never);
+    const again = await syncProvider(mock, T0 - 6 * HOUR, [a, b], dispatch as never);
     expect(again).toEqual({ added: 0, rejected: 0 });
   });
 
+  it('ignores what started before the world was entered', async () => {
+    const mock = new MockActivityProvider();
+    mock.simulateSteps(3000, T0);
+    const later = mock.simulateSteps(2000, T0 + 5 * HOUR);
+    const sent: string[] = [];
+    const dispatch = (command: { activity: { id: string } }) => {
+      sent.push(command.activity.id);
+      return { ok: true };
+    };
+    await syncProvider(mock, T0 - 6 * HOUR, [], dispatch, T0 + HOUR);
+    expect(sent).toEqual([later.id]);
+  });
+
   it('does nothing for a provider that is not available', async () => {
-    const result = await syncProvider(new HealthKitProvider(), T0, new Set(), () => ({ ok: true }));
+    const result = await syncProvider(new HealthKitProvider(), T0, [], () => ({ ok: true }));
     expect(result).toEqual({ added: 0, rejected: 0 });
+  });
+});
+
+describe('hour in progress', () => {
+  const hour = (steps: number) => stepBucketsToActivities([bucket(0, steps)], [], 'healthkit')[0]!;
+
+  it('is updated when the step count grows, and never counted twice', () => {
+    const first = mergeActivity([], hour(800))!;
+    const second = mergeActivity(first, hour(3000))!;
+    expect(evaluateDay(second).totals.steps).toBe(3000);
+    expect(mergeActivity(second, hour(3000))).toBeNull();
+    expect(mergeActivity(second, hour(500))).toBeNull();
+  });
+
+  it('gives way to a workout recorded later in the same hour', () => {
+    const run = workoutToActivity(workout(), 'healthkit')!;
+    const day = evaluateDay(mergeActivity([hour(900)], run)!);
+    expect(day.accepted.map((a) => a.id)).toEqual([run.id]);
   });
 });

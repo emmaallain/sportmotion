@@ -40,7 +40,7 @@ export function syncHealth(): Promise<HealthSyncResult | null> {
       // Silent when access was already decided; needed after every app start.
       if (!(await provider.requestPermissions())) return null;
       const { game, today, dispatch } = useGame.getState();
-      const known = new Set(dayRecord(game, today).activities.map((a) => a.id));
+      const known = dayRecord(game, today).activities;
       const result = await syncProvider(provider, currentDayStartMs(), known, (command) =>
         dispatch(command, { silent: true }),
       );
