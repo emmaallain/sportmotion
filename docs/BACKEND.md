@@ -28,6 +28,8 @@ app ──commande──▶ edge function ──▶ réducteur pur (le même que
 | `migrations/20261111000000_init.sql` | schéma, déclencheur de création de profil, RLS                                                 |
 | `functions/validate-activity`        | valide une activité et calcule les gains (plausibilité, plafonds, quêtes, série)               |
 | `functions/game-command`             | toutes les autres actions (construire, vendre, fabriquer, coffre, terrain, ère, remise à zéro) |
+| `functions/world-switch`             | choix du monde, un changement par jour, pause et reprise des sauvegardes                       |
+| `functions/athletes-command`         | toutes les actions du Village des athlètes                                                     |
 | `functions/_shared/handler.ts`       | authentification, verrou optimiste, écriture, projections                                      |
 | `functions/_shared/game/`            | **copie générée** de `src/game` (`npm run sync:edge`)                                          |
 | `tests/database.spec.ts`             | migration + RLS exécutées dans un Postgres embarqué                                            |
@@ -42,6 +44,8 @@ app ──commande──▶ edge function ──▶ réducteur pur (le même que
 | `activities`                                                           | activités acceptées                                          | serveur                                           |
 | `day_ledgers`                                                          | ce que chaque journée a rapporté, pas et minutes actives     | serveur                                           |
 | `buildings`                                                            | constructions et intérieurs                                  | serveur                                           |
+| `world_selection`                                                      | monde actif, dernier changement, pauses                      | serveur                                           |
+| `athletes_states`                                                      | partie du Village des athlètes + version                     | serveur                                           |
 | `friendships`, `friend_quests`, `challenges`, `challenge_participants` | amis (prévu, sans écran)                                     | joueurs, via RLS                                  |
 
 `game_states` est la source de vérité ; `balances`, `activities`, `day_ledgers` et
@@ -57,7 +61,7 @@ npm install -g supabase            # ou : brew install supabase/tap/supabase
 supabase login
 supabase link --project-ref <ref-du-projet>
 supabase db push                   # applique la migration
-supabase functions deploy validate-activity game-command
+supabase functions deploy validate-activity game-command world-switch athletes-command
 cp .env.example .env               # puis renseigner l'URL et la clé anon
 npx expo start --web
 ```
@@ -77,7 +81,7 @@ En local : `supabase start`, `supabase functions serve`, et pointer `.env` sur l
 
 ```bash
 npm run sync:edge                                  # régénère supabase/functions/_shared/game
-supabase functions deploy validate-activity game-command
+supabase functions deploy validate-activity game-command world-switch athletes-command
 ```
 
 Un test Jest échoue si la copie n'est plus à jour.

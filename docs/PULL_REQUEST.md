@@ -25,8 +25,8 @@ npx expo start --web
 ```
 
 Aucune configuration : sans variables d'environnement l'app tourne en mode local.
-Vérifications : `npm run check` (typecheck, lint, 269 tests Jest, 16 tests de base de données) et
-`npm run test:edge` (18 tests des fonctions serveur).
+Vérifications : `npm run check` (typecheck, lint, 352 tests Jest, 17 tests de base de données) et
+`npm run test:edge` (26 tests des fonctions serveur).
 
 ## Ce qui marche
 
@@ -61,6 +61,13 @@ Vérifications : `npm run check` (typecheck, lint, 269 tests Jest, 16 tests de b
 - **Accessibilité** : libellés et rôles sur les contrôles, cibles ≥ 44 px, contrastes AA
   vérifiés par un test, raisons de refus écrites (pas seulement une couleur), tailles de texte
   du système respectées.
+
+## Second monde : Village des athlètes
+
+Deux aventures séparées dans la même app, un changement par jour, monde quitté mis en pause. Le
+village : 13 sites à 3 niveaux, 4 étapes, 64 pays, médailles, 6 mini-jeux du soir débloqués par
+l'activité et une récupération guidée. La ville existante est inchangée. Règles :
+`docs/GAME_DESIGN_ATHLETES.md`.
 
 ## Ajouts après le MVP
 

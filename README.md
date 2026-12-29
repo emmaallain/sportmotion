@@ -6,6 +6,13 @@ bourg — et plus tard une ville et une métropole.
 
 MVP : Expo SDK 58 · React Native · TypeScript strict · Skia · Zustand · Supabase (optionnel).
 
+L'app contient **deux aventures séparées**, choisies au départ et modifiables une fois par jour
+dans le Profil :
+
+- **Ma ville** — construction libre, du village au bourg ([règles](docs/GAME_DESIGN.md)) ;
+- **Village des athlètes** — sites sportifs, délégations, médailles et mini-jeux du soir
+  ([règles](docs/GAME_DESIGN_ATHLETES.md)).
+
 ## Démarrer
 
 ```bash
@@ -31,7 +38,16 @@ Aucune configuration n'est nécessaire : sans variables d'environnement, l'app t
 6. Niveau 6 + 3 maisons + les 5 bâtiments de ferme → l'ère **Bourg** se débloque (2ᵉ terrain,
    route goudronnée, briqueterie, école…).
 
+### Essayer le Village des athlètes
+
+1. Choisir « Village des athlètes » au premier lancement (ou **Profil → Monde**), puis un pays.
+2. **Les sites** → construire les logements.
+3. **Activités** → « Journée complète », puis « Simuler la soirée ».
+4. **Mini-jeux du soir** → choisir un jeu parmi les trois proposés.
+
 ## Commandes
+
+Équilibrage du second monde : `npm run simulate:athletes`.
 
 | Commande                                          | Rôle                                                     |
 | ------------------------------------------------- | -------------------------------------------------------- |

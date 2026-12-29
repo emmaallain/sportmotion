@@ -14,6 +14,7 @@ par du code versionné dans ce dépôt, sans reprendre d'œuvre tierce.
 | ------------------------------------------------------------- | ----------------------------------------------------------------- | ------- |
 | Bâtiments, routes, arbres, décorations (48 éléments de ville) | `src/render/sprites.ts` — volumes isométriques dessinés avec Skia | CC0 1.0 |
 | Meubles (19 éléments)                                         | `src/render/sprites.ts`                                           | CC0 1.0 |
+| Village des athlètes et mini-jeux                             | `src/render/village.ts`, `src/minigames/`                         | CC0 1.0 |
 | Sols, murs et pièces des intérieurs                           | `src/render/scene.ts`                                             | CC0 1.0 |
 
 ## Sons (`assets/audio/`, générés par `npm run gen:audio`)
