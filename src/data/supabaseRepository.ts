@@ -16,12 +16,15 @@ interface FunctionBody {
 }
 
 /** Reads the JSON body of an edge function reply, including non-2xx ones. */
-async function readBody(data: unknown, error: unknown): Promise<FunctionBody | null> {
-  if (data && typeof data === 'object') return data as FunctionBody;
+export async function readFunctionBody(
+  data: unknown,
+  error: unknown,
+): Promise<(FunctionBody & Record<string, unknown>) | null> {
+  if (data && typeof data === 'object') return data as FunctionBody & Record<string, unknown>;
   const context = (error as { context?: unknown } | null)?.context;
   if (context && typeof (context as Response).json === 'function') {
     try {
-      return (await (context as Response).json()) as FunctionBody;
+      return (await (context as Response).json()) as FunctionBody & Record<string, unknown>;
     } catch {
       return null;
     }
@@ -82,7 +85,7 @@ export class SupabaseRepository implements GameRepository {
       const { data, error } = await this.client.functions.invoke(name, {
         body: body as Record<string, unknown>,
       });
-      const reply = await readBody(data, error);
+      const reply = await readFunctionBody(data, error);
       if (!reply) return { ok: false, error: { code: 'network' } };
       const state = reply.state === undefined ? undefined : reviveState(reply.state);
       if (reply.ok && state) return { ok: true, state };

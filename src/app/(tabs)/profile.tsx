@@ -5,11 +5,14 @@ import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { parseStravaReturn } from '@/activity/stravaSync';
 import { t } from '@/i18n';
+import { useAthletes } from '@/state/athletesStore';
 import { useGame } from '@/state/gameStore';
 import { useSettings } from '@/state/settingsStore';
+import { useActiveWorld } from '@/state/worldStore';
 import { AccountCard } from '@/ui/AccountCard';
 import { HealthSourceRow } from '@/ui/HealthSourceRow';
 import { StravaRow } from '@/ui/StravaRow';
+import { WorldCard } from '@/ui/WorldCard';
 import { Screen } from '@/ui/Screen';
 import { Body, Button, Card, Title } from '@/ui/components';
 import { ConfirmDialog } from '@/ui/dialogs';
@@ -75,7 +78,8 @@ export default function ProfileScreen() {
   // set by the server when the player comes back from Strava's consent page (web)
   const { strava } = useLocalSearchParams<{ strava?: string }>();
   const game = useGame((s) => s.game);
-  const reset = useGame((s) => s.reset);
+  const village = useAthletes((s) => s.village);
+  const inCity = useActiveWorld() === 'city';
   const [confirmReset, setConfirmReset] = useState(false);
 
   const sources: [string, string][] = [
@@ -86,6 +90,8 @@ export default function ProfileScreen() {
   return (
     <Screen>
       <Title>{t.profile.title}</Title>
+
+      <WorldCard />
 
       <Card>
         <Text style={styles.cardTitle}>🔊 {t.profile.sound}</Text>
@@ -133,16 +139,53 @@ export default function ProfileScreen() {
 
       <Card>
         <Text style={styles.cardTitle}>📊 {t.profile.stats}</Text>
-        <Body>{t.profile.bestStreak(game.streak.bestCount)}</Body>
-        <Body>{t.profile.buildings(game.city.items.length)}</Body>
+        {inCity ? (
+          <>
+            <Body>{t.profile.bestStreak(game.streak.bestCount)}</Body>
+            <Body>{t.profile.buildings(game.city.items.length)}</Body>
+          </>
+        ) : (
+          <>
+            <Body>{t.profile.bestStreak(village.streak.bestCount)}</Body>
+            <Body>{t.athletes.stats.gold(village.goldEarned)}</Body>
+            <Body>{t.athletes.stats.delegations(village.delegations.length)}</Body>
+          </>
+        )}
       </Card>
 
-      <Button
-        variant="secondary"
-        testID="replay-onboarding"
-        label={t.profile.replayOnboarding}
-        onPress={() => router.push('/onboarding')}
-      />
+      {inCity ? (
+        <Button
+          variant="secondary"
+          testID="replay-onboarding"
+          label={t.profile.replayOnboarding}
+          onPress={() => router.push('/onboarding')}
+        />
+      ) : (
+        <Card>
+          <Text style={styles.cardTitle}>🌙 {t.athletes.games.title}</Text>
+          <View style={styles.switchRow}>
+            <Text style={styles.label}>{t.athletes.settings.hour(settings.gamesHour)}</Text>
+            <View style={styles.hours}>
+              <Button
+                small
+                variant="secondary"
+                label="－"
+                accessibilityLabel={t.athletes.settings.earlier}
+                disabled={settings.gamesHour <= 17}
+                onPress={() => settings.setGamesHour(settings.gamesHour - 1)}
+              />
+              <Button
+                small
+                variant="secondary"
+                label="＋"
+                accessibilityLabel={t.athletes.settings.later}
+                disabled={settings.gamesHour >= 21}
+                onPress={() => settings.setGamesHour(settings.gamesHour + 1)}
+              />
+            </View>
+          </View>
+        </Card>
+      )}
       <Button
         variant="danger"
         testID="reset-game"
@@ -156,14 +199,14 @@ export default function ProfileScreen() {
       <ConfirmDialog
         visible={confirmReset}
         title={t.profile.resetConfirmTitle}
-        body={t.profile.resetConfirmBody}
+        body={inCity ? t.profile.resetConfirmBody : t.athletes.resetBody}
         confirmLabel={t.profile.reset}
         danger
         onCancel={() => setConfirmReset(false)}
         onConfirm={() => {
           setConfirmReset(false);
-          useSettings.getState().resetDayOffset();
-          void reset();
+          // the other world and the calendar they share are left alone
+          void (inCity ? useGame : useAthletes).getState().reset();
         }}
       />
     </Screen>
@@ -205,5 +248,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   tagOn: { backgroundColor: '#DDEBD6', color: colors.primaryDark },
+  hours: { flexDirection: 'row', gap: spacing.sm },
   version: { textAlign: 'center' },
 });

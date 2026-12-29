@@ -1,9 +1,9 @@
 import { Platform } from 'react-native';
 
-import { dayRecord } from '@/game/engine';
+import { recordActivity, todaysActivities } from '@/state/activeDays';
 import { currentDayStartMs } from '@/state/clock';
-import { useGame } from '@/state/gameStore';
 import { useSettings } from '@/state/settingsStore';
+import { activitiesSinceMs } from '@/state/worldActions';
 
 import type { ActivityProvider, ProviderStatus } from './ActivityProvider';
 import { healthConnectProvider, healthKitProvider } from './index';
@@ -39,10 +39,13 @@ export function syncHealth(): Promise<HealthSyncResult | null> {
     try {
       // Silent when access was already decided; needed after every app start.
       if (!(await provider.requestPermissions())) return null;
-      const { game, today, dispatch } = useGame.getState();
-      const known = dayRecord(game, today).activities;
-      const result = await syncProvider(provider, currentDayStartMs(), known, (command) =>
-        dispatch(command, { silent: true }),
+      const dayStart = currentDayStartMs();
+      const result = await syncProvider(
+        provider,
+        dayStart,
+        todaysActivities(),
+        (command) => recordActivity(command.activity, { silent: true }),
+        activitiesSinceMs(dayStart),
       );
       useSettings.getState().setHealthSyncedAt(Date.now());
       return result;

@@ -181,14 +181,17 @@ export function Chip({
   selected,
   onPress,
   icon,
+  testID,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
   icon?: string;
+  testID?: string;
 }) {
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={label}

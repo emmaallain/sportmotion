@@ -8,19 +8,19 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { syncHealth } from '@/activity/healthSync';
 import { syncStrava } from '@/activity/stravaSync';
 import { AudioManager } from '@/audio/AudioManager';
-import { useGame } from '@/state/gameStore';
+import { hydrateWorlds, refreshActiveDay } from '@/state/worldActions';
+import { useWorlds } from '@/state/worldStore';
 import { GameEffects } from '@/ui/GameEffects';
 import { Overlays } from '@/ui/Overlays';
+import { VillageEffects } from '@/ui/athletes/VillageEffects';
 import { colors } from '@/ui/theme';
 
 export default function RootLayout() {
-  const hydrated = useGame((s) => s.hydrated);
-  const hydrate = useGame((s) => s.hydrate);
-  const refreshDay = useGame((s) => s.refreshDay);
+  const hydrated = useWorlds((s) => s.hydrated);
 
   useEffect(() => {
-    void hydrate();
-  }, [hydrate]);
+    void hydrateWorlds();
+  }, []);
 
   // Pull steps and workouts from Apple Health / Health Connect, and today's Strava
   // activities, once the game is loaded.
@@ -32,10 +32,10 @@ export default function RootLayout() {
 
   // The day can change while the app is open or in the background.
   useEffect(() => {
-    const timer = setInterval(refreshDay, 60_000);
+    const timer = setInterval(refreshActiveDay, 60_000);
     const sub = AppState.addEventListener('change', (state) => {
       if (state !== 'active') return;
-      refreshDay();
+      refreshActiveDay();
       void syncHealth();
       void syncStrava();
     });
@@ -43,7 +43,7 @@ export default function RootLayout() {
       clearInterval(timer);
       sub.remove();
     };
-  }, [refreshDay]);
+  }, []);
 
   return (
     <GestureHandlerRootView style={styles.root}>
@@ -56,9 +56,14 @@ export default function RootLayout() {
               <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
               <Stack.Screen name="shop" options={{ presentation: 'modal' }} />
               <Stack.Screen name="interior/[id]" />
+              <Stack.Screen name="worlds" options={{ animation: 'fade' }} />
+              <Stack.Screen name="country" options={{ animation: 'fade' }} />
+              <Stack.Screen name="sites" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="games" options={{ gestureEnabled: false }} />
             </Stack>
             <AudioManager />
             <GameEffects />
+            <VillageEffects />
             <Overlays />
           </>
         ) : (

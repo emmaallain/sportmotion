@@ -7,6 +7,8 @@ import { useGame } from '@/state/gameStore';
 
 import QuestsScreen from '../(tabs)/quests';
 
+jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+
 const add = (id: string, type: 'walk' | 'strength' | 'stretch', durationMin: number, at: number) =>
   useGame.getState().dispatch({
     type: 'add_activity',

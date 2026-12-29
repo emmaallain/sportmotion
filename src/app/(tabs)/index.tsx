@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { playSfx } from '@/audio';
 import { getCityItem } from '@/game/catalog';
@@ -23,38 +23,20 @@ import type { IsoMapHandle } from '@/render/lazy';
 import { CITY_VIEW, buildCityScene, ghostOps, harvestBadgeOps, selectionOps } from '@/render/scene';
 import { useGame } from '@/state/gameStore';
 import { useUi } from '@/state/uiStore';
+import { useActiveWorld } from '@/state/worldStore';
 import { CraftDialog } from '@/ui/CraftDialog';
 import { Screen } from '@/ui/Screen';
+import { ZoomControls } from '@/ui/ZoomControls';
+import { VillageScreen } from '@/ui/athletes/VillageScreen';
 import { Button, CostRow } from '@/ui/components';
 import { ConfirmDialog } from '@/ui/dialogs';
-import { TOUCH, colors, font, icons, radius, spacing } from '@/ui/theme';
+import { colors, font, icons, radius, spacing } from '@/ui/theme';
 
 let idCounter = 0;
 const newId = (prefix: string) =>
   `${prefix}-${Date.now().toString(36)}-${(idCounter++).toString(36)}`;
 
-function ZoomButton({
-  glyph,
-  label,
-  onPress,
-}: {
-  glyph: string;
-  label: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={styles.zoomButton}
-    >
-      <Text style={styles.zoomGlyph}>{glyph}</Text>
-    </Pressable>
-  );
-}
-
-export default function CityScreen() {
+function CityScreen() {
   const game = useGame((s) => s.game);
   const today = useGame((s) => s.today);
   const dispatch = useGame((s) => s.dispatch);
@@ -223,10 +205,6 @@ export default function CityScreen() {
     setPlacement({ ...placement, rot: placement.rot === 0 ? 1 : 0 } as typeof placement);
   };
 
-  const zoomIn = () => map.current?.zoomBy(1.35);
-  const zoomOut = () => map.current?.zoomBy(1 / 1.35);
-  const recenter = () => map.current?.recenter();
-
   const isRoadMode = placement?.mode === 'new' && placingItem?.kind === 'road';
   const refund = selectedItem ? Math.floor(selectedItem.cost.pulses * SELL_REFUND_RATE) : 0;
 
@@ -244,11 +222,7 @@ export default function CityScreen() {
           testID="city-map"
         />
 
-        <View style={styles.zoom} pointerEvents="box-none">
-          <ZoomButton glyph="＋" label={t.city.zoomIn} onPress={zoomIn} />
-          <ZoomButton glyph="－" label={t.city.zoomOut} onPress={zoomOut} />
-          <ZoomButton glyph="⌖" label={t.city.recenter} onPress={recenter} />
-        </View>
+        <ZoomControls map={map} />
 
         {canBuyPlot && !placement && !selected ? (
           <View style={styles.plot} pointerEvents="box-none">
@@ -465,21 +439,14 @@ export default function CityScreen() {
   );
 }
 
+/** Home of the active world. */
+export default function HomeScreen() {
+  return useActiveWorld() === 'athletes' ? <VillageScreen /> : <CityScreen />;
+}
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   flex: { flex: 1 },
-  zoom: { position: 'absolute', right: spacing.md, top: spacing.md, gap: spacing.sm },
-  zoomButton: {
-    width: TOUCH,
-    height: TOUCH,
-    borderRadius: TOUCH / 2,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  zoomGlyph: { fontSize: 20, fontWeight: '700', color: colors.text },
   plot: { position: 'absolute', left: spacing.md, top: spacing.md },
   harvest: { position: 'absolute', left: spacing.md, bottom: spacing.md },
   tutorial: {

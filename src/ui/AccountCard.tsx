@@ -6,6 +6,7 @@ import type { Account } from '@/data/auth';
 import { t } from '@/i18n';
 import { useGame } from '@/state/gameStore';
 import { useUi } from '@/state/uiStore';
+import { hydrateWorlds } from '@/state/worldActions';
 
 import { Body, Button, Card } from './components';
 import { colors, font, radius, spacing } from './theme';
@@ -17,7 +18,6 @@ import { colors, font, radius, spacing } from './theme';
  */
 export function AccountCard() {
   const online = useGame((s) => s.online);
-  const hydrate = useGame((s) => s.hydrate);
   const [account, setAccount] = useState<Account | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -59,7 +59,7 @@ export function AccountCard() {
     }
     if (result.needsConfirmation) toast(t.profile.checkEmail, 'info');
     setPassword('');
-    await hydrate();
+    await hydrateWorlds();
     setRevision((n) => n + 1);
   };
 

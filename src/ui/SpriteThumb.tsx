@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
 import { spriteThumbnail } from '@/render/lazy';
+import type { ThumbnailKind } from '@/render/lazy';
 
 import { colors, radius } from './theme';
 
@@ -13,7 +14,7 @@ export function SpriteThumb({
   pixels = 72,
   dimmed = false,
 }: {
-  kind: 'city' | 'furniture';
+  kind: ThumbnailKind;
   spriteId: string;
   size: readonly [number, number];
   pixels?: number;

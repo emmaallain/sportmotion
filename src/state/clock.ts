@@ -13,3 +13,8 @@ export function currentDayStartMs(now: Date = new Date()): number {
   const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   return midnight + useSettings.getState().dayOffset * 86_400_000;
 }
+
+/** Current instant in game time (demo offset included). */
+export function nowMs(): number {
+  return Date.now() + useSettings.getState().dayOffset * 86_400_000;
+}

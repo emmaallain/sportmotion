@@ -2,9 +2,12 @@ import { Suspense, forwardRef, lazy } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import type { IsoMapHandle, IsoMapProps } from './skia/IsoMap';
+import type { GameCanvasProps } from './skia/GameCanvas';
 import { skiaReady } from './skiaReady';
 
 export type { IsoMapHandle, IsoMapProps };
+/** `site` ids are written `<site>:<level>`. */
+export type ThumbnailKind = 'city' | 'furniture' | 'site';
 
 /**
  * Everything that imports `@shopify/react-native-skia` lives under `render/skia/` and is only
@@ -14,6 +17,26 @@ const LazyIsoMap = lazy(async () => {
   await skiaReady;
   return import('./skia/IsoMap');
 });
+
+const LazyGameCanvas = lazy(async () => {
+  await skiaReady;
+  return import('./skia/GameCanvas');
+});
+
+/** Playing surface of the mini-games. */
+export function GameCanvas(props: GameCanvasProps) {
+  return (
+    <Suspense
+      fallback={
+        <View style={[styles.fallback, { backgroundColor: props.game.background }]}>
+          <ActivityIndicator color="#FFFFFF" size="large" />
+        </View>
+      }
+    >
+      <LazyGameCanvas {...props} />
+    </Suspense>
+  );
+}
 
 export const IsoMap = forwardRef<IsoMapHandle, IsoMapProps>(function IsoMapLoader(props, ref) {
   return (
@@ -31,7 +54,7 @@ export const IsoMap = forwardRef<IsoMapHandle, IsoMapProps>(function IsoMapLoade
 
 /** PNG data URI of a sprite, for the shop. Resolves to null when Skia cannot render it. */
 export async function spriteThumbnail(
-  kind: 'city' | 'furniture',
+  kind: ThumbnailKind,
   spriteId: string,
   size: readonly [number, number],
 ): Promise<string | null> {

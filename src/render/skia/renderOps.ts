@@ -36,6 +36,7 @@ export function renderOps(canvas: SkCanvas, ops: readonly DrawOp[]): void {
         stroke.setStrokeWidth(op.sw ?? 1);
         canvas.drawPath(path, stroke);
       }
+      path.dispose(); // on the web, Skia objects live outside the JS garbage collector
     } else if (op.k === 'ellipse') {
       const rect = Skia.XYWHRect(op.cx - op.rx, op.cy - op.ry, op.rx * 2, op.ry * 2);
       fill.setColor(color(op.fill));
@@ -51,6 +52,8 @@ export function renderOps(canvas: SkCanvas, ops: readonly DrawOp[]): void {
       canvas.drawLine(op.x0, op.y0, op.x1, op.y1, stroke);
     }
   }
+  fill.dispose();
+  stroke.dispose();
 }
 
 /** Records a display list once; the picture is then replayed cheaply every frame. */

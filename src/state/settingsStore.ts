@@ -11,6 +11,12 @@ export interface SettingsState {
   /** The player connected Apple Health / Health Connect on this device. */
   healthEnabled: boolean;
   healthSyncedAt: number | null;
+  /** Hour at which the evening mini-games open (17–21). */
+  gamesHour: number;
+  setGamesHour: (hour: number) => void;
+  /** Demo only: behaves as if it were already evening. */
+  demoEvening: boolean;
+  setDemoEvening: (on: boolean) => void;
   /** The player linked a Strava account (online mode). */
   stravaEnabled: boolean;
   setStravaEnabled: (enabled: boolean) => void;
@@ -20,7 +26,6 @@ export interface SettingsState {
   setSfxVolume: (v: number) => void;
   setMuted: (muted: boolean) => void;
   shiftDay: (days: number) => void;
-  resetDayOffset: () => void;
 }
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, Math.round(v * 10) / 10));
@@ -34,6 +39,10 @@ export const useSettings = create<SettingsState>()(
       dayOffset: 0,
       healthEnabled: false,
       healthSyncedAt: null,
+      gamesHour: 18,
+      setGamesHour: (hour) => set({ gamesHour: Math.min(21, Math.max(17, Math.round(hour))) }),
+      demoEvening: false,
+      setDemoEvening: (demoEvening) => set({ demoEvening }),
       stravaEnabled: false,
       setStravaEnabled: (stravaEnabled) => set({ stravaEnabled }),
       setHealthEnabled: (healthEnabled) => set({ healthEnabled }),
@@ -42,7 +51,6 @@ export const useSettings = create<SettingsState>()(
       setSfxVolume: (v) => set({ sfxVolume: clamp01(v) }),
       setMuted: (muted) => set({ muted }),
       shiftDay: (days) => set((s) => ({ dayOffset: s.dayOffset + days })),
-      resetDayOffset: () => set({ dayOffset: 0 }),
     }),
     { name: 'sportmotion/settings/v1', storage: createJSONStorage(() => AsyncStorage) },
   ),

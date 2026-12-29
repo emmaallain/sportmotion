@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 
+import { useAthletes } from '@/state/athletesStore';
 import { useGame } from '@/state/gameStore';
 import { useSettings } from '@/state/settingsStore';
+import { useActiveWorld } from '@/state/worldStore';
 
 import {
   ambienceForEra,
@@ -14,7 +16,10 @@ import {
 
 /** Keeps the ambience in sync with the era, the settings and the app state. */
 export function AudioManager() {
-  const era = useGame((s) => s.game.era);
+  const cityEra = useGame((s) => s.game.era);
+  const stage = useAthletes((s) => s.village.stage);
+  // the athletes' village shares the three ambiences: birds at first, then a livelier place
+  const era = useActiveWorld() === 'city' ? cityEra : stage;
   const musicVolume = useSettings((s) => s.musicVolume);
   const muted = useSettings((s) => s.muted);
 

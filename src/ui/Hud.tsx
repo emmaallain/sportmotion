@@ -11,7 +11,9 @@ import type { MaterialId } from '@/game/economy';
 import { dayRecord, selectLevel } from '@/game/engine';
 import { t } from '@/i18n';
 import { useGame } from '@/state/gameStore';
+import { useActiveWorld } from '@/state/worldStore';
 
+import { VillageHud } from './athletes/VillageHud';
 import { ProgressBar } from './components';
 import { colors, font, icons, radius, spacing } from './theme';
 
@@ -21,7 +23,7 @@ const BASIC: MaterialId[] = ['wood', 'stone', 'water', 'energy'];
  * Top bar: Pulses, materials, level + XP bar, streak + the multiplier applied to today's gains
  * (the one earned by today's streak starts tomorrow; the Quests screen says so).
  */
-export function Hud() {
+function CityHud() {
   const game = useGame((s) => s.game);
   const today = useGame((s) => s.today);
   const level = selectLevel(game);
@@ -92,6 +94,11 @@ export function Hud() {
       </View>
     </View>
   );
+}
+
+/** Top bar of the active world. */
+export function Hud() {
+  return useActiveWorld() === 'athletes' ? <VillageHud /> : <CityHud />;
 }
 
 const styles = StyleSheet.create({

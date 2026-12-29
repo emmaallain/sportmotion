@@ -9,6 +9,7 @@ import { t } from '@/i18n';
 import { selectEraProgress } from '@/game/engine';
 import { onGameError, onGameEvents, useGame } from '@/state/gameStore';
 import { useUi } from '@/state/uiStore';
+import { activeWorld } from '@/state/worldStore';
 
 import { icons } from './theme';
 
@@ -119,7 +120,8 @@ export function GameEffects() {
     // A new era starts by itself as soon as its conditions are met.
     const advanceIfReady = () => {
       const { game, hydrated, dispatch } = useGame.getState();
-      if (hydrated && selectEraProgress(game).check.ok) dispatch({ type: 'advance_era' });
+      if (hydrated && activeWorld() === 'city' && selectEraProgress(game).check.ok)
+        dispatch({ type: 'advance_era' });
     };
     advanceIfReady();
     const offStore = useGame.subscribe((state, previous) => {

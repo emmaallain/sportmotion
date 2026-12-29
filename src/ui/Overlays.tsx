@@ -47,7 +47,7 @@ function ToastItem({ toast }: { toast: Toast }) {
 }
 
 /** "+54 ❤️" rising from the middle of the screen toward the Pulses counter. */
-function Flight({ id, amount }: { id: number; amount: number }) {
+function Flight({ id, amount, icon }: { id: number; amount: number; icon: string }) {
   const land = useUi((s) => s.landFlight);
   const progress = useSharedValue(0);
   useEffect(() => {
@@ -67,7 +67,7 @@ function Flight({ id, amount }: { id: number; amount: number }) {
   return (
     <Animated.View style={[styles.flight, style]} pointerEvents="none">
       <Text style={styles.flightText}>
-        +{amount} {icons.pulses}
+        +{amount} {icon}
       </Text>
     </Animated.View>
   );
@@ -92,7 +92,7 @@ export function Overlays() {
       </View>
       <View style={styles.flights} pointerEvents="none">
         {flights.map((f) => (
-          <Flight key={f.id} id={f.id} amount={f.amount} />
+          <Flight key={f.id} id={f.id} amount={f.amount} icon={f.icon} />
         ))}
       </View>
       <Modal

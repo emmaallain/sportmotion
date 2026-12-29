@@ -9,11 +9,14 @@ import {
 } from '@/activity/actions';
 import { ACTIVITY_TYPES, addDays, evaluateDay } from '@/game/economy';
 import type { Activity, ActivityType } from '@/game/economy';
-import { selectToday } from '@/game/engine';
 import { t } from '@/i18n';
+import { useActiveDays } from '@/state/activeDays';
+import { currentDayKey } from '@/state/clock';
 import { useGame } from '@/state/gameStore';
 import { useSettings } from '@/state/settingsStore';
 import { useUi } from '@/state/uiStore';
+import { refreshActiveDay } from '@/state/worldActions';
+import { useActiveWorld } from '@/state/worldStore';
 import { Screen } from '@/ui/Screen';
 import { Body, Button, Card, Chip, Title } from '@/ui/components';
 import { colors, font, icons, radius, spacing } from '@/ui/theme';
@@ -142,12 +145,13 @@ function ManualForm({ visible, onClose }: { visible: boolean; onClose: () => voi
 
 function SimulatePanel() {
   const online = useGame((s) => s.online);
-  const refreshDay = useGame((s) => s.refreshDay);
+  const world = useActiveWorld();
+  const demoEvening = useSettings((s) => s.demoEvening);
   const shiftDay = useSettings((s) => s.shiftDay);
   const nextDay = (days: number) => {
     shiftDay(days);
-    refreshDay();
-    useUi.getState().pushToast(formatDay(useGame.getState().today), 'info');
+    refreshActiveDay();
+    useUi.getState().pushToast(formatDay(currentDayKey()), 'info');
   };
   const sessions: [ActivityType, number][] = [
     ['strength', 30],
@@ -189,6 +193,15 @@ function SimulatePanel() {
         label={t.activities.simFullDay}
         onPress={addSimulatedFullDay}
       />
+      {world === 'athletes' ? (
+        <Chip
+          testID="sim-evening"
+          icon="🌙"
+          label={t.athletes.settings.demoEvening}
+          selected={demoEvening}
+          onPress={() => useSettings.getState().setDemoEvening(!demoEvening)}
+        />
+      ) : null}
       {online ? null : (
         <>
           <Body muted>{t.activities.simNextDayHint}</Body>
@@ -219,17 +232,19 @@ function SimulatePanel() {
 }
 
 export default function ActivitiesScreen() {
-  const game = useGame((s) => s.game);
-  const today = useGame((s) => s.today);
+  const world = useActiveWorld();
+  const { today, day: dayOf } = useActiveDays();
   const [formOpen, setFormOpen] = useState(false);
 
-  const { record, evaluation } = selectToday(game, today);
+  const record = dayOf(today);
+  const recorded = record?.activities ?? [];
+  const evaluation = evaluateDay(recorded);
   const countedIds = new Set(evaluation.accepted.map((a) => a.id));
-  const activities = [...record.activities].sort((a, b) => b.startMs - a.startMs);
+  const activities = [...recorded].sort((a, b) => b.startMs - a.startMs);
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, -i)).map((key) => {
-    const day = game.days[key];
+    const day = dayOf(key);
     const summary = evaluateDay(day?.activities ?? []);
-    return { key, summary, completed: day?.completed ?? false, pulses: day?.granted.pulses ?? 0 };
+    return { key, summary, completed: day?.completed ?? false, gain: day?.gain ?? 0 };
   });
 
   return (
@@ -295,7 +310,7 @@ export default function ActivitiesScreen() {
 
       <Card>
         <Text style={styles.sectionTitle}>{t.activities.week}</Text>
-        {week.map(({ key, summary, completed, pulses }) => (
+        {week.map(({ key, summary, completed, gain }) => (
           <View key={key} style={styles.weekRow}>
             <Text style={styles.weekDay}>{formatDay(key)}</Text>
             <Body muted style={styles.flex}>
@@ -306,10 +321,10 @@ export default function ActivitiesScreen() {
             </Body>
             <Text
               style={styles.weekPulses}
-              accessibilityLabel={`${t.common.pulses(pulses)}${completed ? `, ${t.activities.complete}` : ''}`}
+              accessibilityLabel={`${world === 'city' ? t.common.pulses(gain) : t.athletes.medalCount(gain, t.athletes.medals.bronze)}${completed ? `, ${t.activities.complete}` : ''}`}
             >
               {completed ? `${icons.check} ` : ''}
-              {pulses > 0 ? `+${pulses}` : '—'}
+              {gain > 0 ? `+${gain}` : '—'}
             </Text>
           </View>
         ))}

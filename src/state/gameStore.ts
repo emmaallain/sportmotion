@@ -7,6 +7,7 @@ import type { CommandResult, GameCommand, GameEvent, GameState } from '@/game/en
 
 import { currentDayKey } from './clock';
 import { useSettings } from './settingsStore';
+import { activeWorld } from './worldStore';
 
 type EventListener = (events: GameEvent[], command: GameCommand) => void;
 type ErrorListener = (error: RemoteError, command: GameCommand) => void;
@@ -157,6 +158,8 @@ export const useGame = create<GameStore>((set, get) => ({
   },
 
   refreshDay: () => {
+    // a paused world stands still: its missed days are not settled
+    if (activeWorld() !== 'city') return;
     get().dispatch({ type: 'tick' });
     const today = currentDayKey();
     if (today !== get().today) set({ today });

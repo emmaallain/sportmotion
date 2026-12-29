@@ -1,8 +1,12 @@
+import { frAthletes, frWorlds } from './fr.athletes';
+
 /**
  * Every user-facing string lives here so the app can be translated later:
  * add `en.ts` with the same shape and switch in `src/i18n/index.ts`.
  */
 export const fr = {
+  worlds: frWorlds,
+  athletes: frAthletes,
   appName: 'SportMotion',
   common: {
     ok: 'OK',

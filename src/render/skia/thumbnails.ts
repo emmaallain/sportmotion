@@ -1,8 +1,17 @@
 import { ImageFormat, Skia } from '@shopify/react-native-skia';
 
+import { createAthletesState } from '@/game/athletes';
+import type { SiteId } from '@/game/athletes';
+
 import { opsBounds } from '../draw';
 import { citySprite, furnitureSprite } from '../sprites';
+import { siteSprite } from '../village';
 import { renderOps } from './renderOps';
+
+const DEMO_VILLAGE = {
+  ...createAthletesState(),
+  delegations: ['FR', 'JP', 'SN', 'BR', 'SE', 'KE'],
+};
 
 const cache = new Map<string, string | null>();
 
@@ -19,7 +28,7 @@ function surface() {
 
 /** Renders a sprite into an offscreen surface and returns it as a PNG data URI. */
 export function renderThumbnail(
-  kind: 'city' | 'furniture',
+  kind: 'city' | 'furniture' | 'site',
   spriteId: string,
   size: readonly [number, number],
 ): string | null {
@@ -28,7 +37,13 @@ export function renderThumbnail(
   if (cached !== undefined) return cached;
 
   const [w, h] = size;
-  const ops = kind === 'city' ? citySprite(spriteId, w, h) : furnitureSprite(spriteId, w, h);
+  const [site, level] = spriteId.split(':');
+  const ops =
+    kind === 'site'
+      ? siteSprite(site as SiteId, Number(level), DEMO_VILLAGE)
+      : kind === 'city'
+        ? citySprite(spriteId, w, h)
+        : furnitureSprite(spriteId, w, h);
   const bounds = opsBounds(ops);
   const width = Math.max(1, bounds.maxX - bounds.minX);
   const height = Math.max(1, bounds.maxY - bounds.minY);

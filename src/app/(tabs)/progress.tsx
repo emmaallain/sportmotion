@@ -5,7 +5,9 @@ import { ERAS, MAX_PLAYABLE_ERA } from '@/game/progression';
 import type { Requirement, RequirementStatus } from '@/game/progression';
 import { t } from '@/i18n';
 import { useGame } from '@/state/gameStore';
+import { useActiveWorld } from '@/state/worldStore';
 import { Screen } from '@/ui/Screen';
+import { VillageProgress } from '@/ui/athletes/VillageProgress';
 import { Body, Button, Card, ProgressBar, Title } from '@/ui/components';
 import { colors, font, icons, radius, spacing } from '@/ui/theme';
 
@@ -55,7 +57,7 @@ function RequirementRow({ status }: { status: RequirementStatus }) {
   );
 }
 
-export default function ProgressScreen() {
+function CityProgress() {
   const game = useGame((s) => s.game);
   const dispatch = useGame((s) => s.dispatch);
   const level = selectLevel(game);
@@ -142,6 +144,10 @@ export default function ProgressScreen() {
       })}
     </Screen>
   );
+}
+
+export default function ProgressScreen() {
+  return useActiveWorld() === 'athletes' ? <VillageProgress /> : <CityProgress />;
 }
 
 const styles = StyleSheet.create({
